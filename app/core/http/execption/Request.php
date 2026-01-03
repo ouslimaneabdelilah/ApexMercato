@@ -1,4 +1,6 @@
 <?php
+namespace App\Core\Http;
+
 class Request{
     public function __construct(public readonly array $get, public readonly array $post, public readonly array $server, public readonly array $files)
     {

@@ -3,15 +3,17 @@
 namespace App\Core\Router;
 
 use App\Core\Container\Resolver;
+use App\Core\Http\Request;
+use App\Core\Http\Response;
 
 class Dispatcher
 {
     public function __construct(private Router $router,private Resolver $resolver)
     {    }
-    public function run()
+    public function run(Request $request)
     {
-        $method = $_SERVER['REQUEST_METHOD'];
-        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $method = $request->getMethod();
+        $path = $request->getPath();
         $path = trim($path, '/');
 
         foreach ($this->router->getRoutes() as $route) {
@@ -23,11 +25,13 @@ class Dispatcher
                 $controller = $this->resolver->autocreation($route->controller);
                 $action = $route->action;
 
-                return call_user_func_array([$controller, $action], $matches);
+                $response =  call_user_func_array([$controller, $action], $matches);
+                if($response instanceof Response){
+                    return $response->send();
+                }
+                return $response;
             }
         }
-
-        http_response_code(404);
-        echo "404 - Page not found a chef!";
+        return Response::json(['error' => '404 - Page not found !'], 404)->send();
     }
 }
