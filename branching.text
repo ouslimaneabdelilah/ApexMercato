@@ -1,0 +1,197 @@
+1️⃣ Core wiring (what you already described)
+
+Branch:
+feature/core-infrastructure
+
+Contains:
+
+Autoloading (PSR-4 or equivalent)
+
+Service Container
+
+Parameter / dependency resolver (constructor + method params)
+
+Routing engine (route collection, matcher, dispatcher)
+
+Route & Controller attributes (annotations)
+
+Application bootstrap / kernel / entrypoint
+
+Does NOT contain:
+
+Controllers with business logic
+
+Entities
+
+Database code
+
+This branch answers: “Can the app start and call the right method?”
+
+Tag this when merged. This is bedrock.
+
+2️⃣ Routing validation (Hello World phase)
+
+Branch:
+feature/routing-and-controllers
+
+Contains:
+
+Controllers (pure test controllers)
+
+Route definitions via attributes
+
+Multiple HTTP methods (GET, POST, etc.)
+
+Multiple controllers & actions
+
+Dumb responses: "Hello World", "OK", route params echoing
+
+Does NOT contain:
+
+Database access
+
+Entities
+
+Services
+
+Business logic
+
+This branch answers: “Does routing actually work in real conditions?”
+
+If this breaks, your router is lying to you.
+
+3️⃣ Domain models (entities only)
+
+Branch:
+feature/domain-entities
+
+Contains:
+
+Entity classes (models)
+
+Attributes / metadata for mapping (Table, Column, OneToMany, etc.)
+
+Value objects if you use them
+
+Zero persistence logic
+
+Does NOT contain:
+
+SQL
+
+Repositories
+
+EntityManager
+
+Controllers
+
+This branch answers: “What does my domain look like?”
+
+Entities should be boring. If they’re exciting, something’s wrong.
+
+4️⃣ Persistence layer (ORM-ish core)
+
+Branch:
+feature/persistence-core
+
+Contains:
+
+EntityManager
+
+Database connection layer
+
+BaseRepository
+
+Query builder or raw SQL abstraction
+
+Transaction handling
+
+Does NOT contain:
+
+Controllers
+
+HTTP logic
+
+Authentication
+
+This branch answers: “Can entities survive contact with a database?”
+
+This is where bugs go to hide. Tests are not optional here.
+
+5️⃣ Hydration / Object filling
+
+Branch:
+feature/object-hydration
+
+Contains:
+
+Object filler / hydrator
+
+Reflection-based mapping
+
+Relation hydration (OneToMany, ManyToOne)
+
+Array → Entity logic
+
+Does NOT contain:
+
+SQL queries
+
+Controllers
+
+Routing
+
+This branch answers: “Can raw data become real objects without duct tape?”
+
+If hydration is wrong, everything above it lies.
+
+6️⃣ Controller integration (real data flow)
+
+Branch:
+feature/controller-data-flow
+
+Contains:
+
+Controllers using repositories
+
+Real entity fetching
+
+Service usage inside controllers
+
+Request → domain → response flow
+
+Does NOT contain:
+
+Authentication logic (yet)
+
+This branch answers: “Can a request actually do something useful?”
+
+7️⃣ Authentication & authorization
+
+Branch:
+feature/security-auth
+
+Contains:
+
+Authentication (login, tokens, sessions)
+
+Authorization (roles, permissions)
+
+Security middleware / guards
+
+Auth attributes (e.g. #[RequiresRole])
+
+Does NOT contain:
+
+Core infrastructure changes unless strictly necessary
+
+This branch answers: “Who are you, and what are you allowed to break?”
+
+One hard rule (don’t ignore this)
+
+Each branch must compile and run on its own.
+No “it’ll work after the next branch.” That’s how frameworks rot.
+
+You’re not just building features; you’re laying geological layers. Lower layers must be stable enough to fossilize.
+
+Next step, if you want to go full engineer mode: define merge order and tags for each architectural milestone.
