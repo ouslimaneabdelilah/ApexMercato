@@ -5,7 +5,7 @@ use App\Core\Http\Exception\Response;
 use App\Core\Http\Exception\Request;
 
 class AuthMiddleware implements MiddlewareInterface {
-    public function handle(Request $request){
+    public function handle(Request $request):void{
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
