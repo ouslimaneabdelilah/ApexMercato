@@ -3,6 +3,8 @@
 namespace App\Core\Orm;
 
 use App\Core\Database\Attributes\Column;
+use App\Core\Database\DatabaseInterface;
+use App\Core\Database\MySQLDatabase;
 use App\Core\Orm\EntityInterface;
 use App\Core\Orm\QueryBuilder\QueryBuilder;
 use App\Core\Orm\Services\EagerLoad;
@@ -11,11 +13,10 @@ use App\Core\Orm\Services\MetadataService;
 use App\Engine\Table;
 use ReflectionClass;
 use PDO;
-
 class EntityManager
 {
     public function __construct(
-        private PDO $db,
+        private MySQLDatabase $db,
         private MetadataService $metadata,
         private QueryBuilder $queryBuilder,
         private HydratorService $hydrator,
@@ -29,7 +30,7 @@ class EntityManager
         unset($data['id']);
 
         [$sql, $values] = $this->queryBuilder->buildInsert($table, $data);
-        return $this->db->prepare($sql)->execute($values);
+        return $this->db->connect()->prepare($sql)->execute($values);
     }
 
     public function update(object $obj)
@@ -42,19 +43,19 @@ class EntityManager
         if (!$id) return false;
 
         [$sql, $values] = $this->queryBuilder->buildUpdate($table, $data, $id);
-        return $this->db->prepare($sql)->execute($values);
+        return $this->db->connect()->prepare($sql)->execute($values);
     }
 
     public function delete(int $id, string $className)
     {
         $table = $this->metadata->getTableName($className);
-        return $this->db->prepare("DELETE FROM {$table} WHERE id = ?")->execute([$id]);
+        return $this->db->connect()->prepare("DELETE FROM {$table} WHERE id = ?")->execute([$id]);
     }
 
     public function find($id, string $className, array $with = [])
     {
         $table = $this->metadata->getTableName($className);
-        $stmt = $this->db->prepare("SELECT * FROM {$table} WHERE id = ?");
+        $stmt = $this->db->connect()->prepare("SELECT * FROM {$table} WHERE id = ?");
         $stmt->execute([$id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 

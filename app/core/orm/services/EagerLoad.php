@@ -5,11 +5,13 @@ namespace App\Core\Orm\Services;
 use ReflectionClass;
 use App\Core\Database\Attributes\OneToMany;
 use App\Core\Database\Attributes\ManyToOne;
+use App\Core\Database\DatabaseInterface;
+use App\Core\Database\MySQLDatabase;
 use PDO;
 
 class EagerLoad
 {
-    public function __construct(private PDO $db, private HydratorService $hydrator) {}
+    public function __construct(private MySQLDatabase $db, private HydratorService $hydrator) {}
 
     public function eagerLoad(array $entities, array $parentIds, string $relationName, ReflectionClass $reflection)
     {
@@ -30,7 +32,7 @@ class EagerLoad
         $placeholders = implode(',', array_fill(0, count($parentIds), '?'));
         $sql = "SELECT * FROM {$targetTable} WHERE {$attr->mappedBy} IN ($placeholders)";
 
-        $stmt = $this->db->prepare($sql);
+        $stmt = $this->db->connect()->prepare($sql);
         $stmt->execute($parentIds);
         $childrenData = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -65,7 +67,7 @@ class EagerLoad
         $targetTable = strtolower($targetRef->getShortName()) . "s";
 
         $placeholders = implode(',', array_fill(0, count($foreignIds), '?'));
-        $stmt = $this->db->prepare("SELECT * FROM {$targetTable} WHERE id IN ($placeholders)");
+        $stmt = $this->db->connect()->prepare("SELECT * FROM {$targetTable} WHERE id IN ($placeholders)");
         $stmt->execute(array_values($foreignIds));
 
         $relatedData = [];

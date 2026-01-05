@@ -3,8 +3,8 @@
 namespace App\Core\Router;
 
 use App\Core\Container\Resolver;
-use App\Core\Http\Request;
-use App\Core\Http\Response;
+use App\Core\Http\Exception\Request;
+use App\Core\Http\Exception\Response;
 
 class Dispatcher
 {
@@ -27,11 +27,11 @@ class Dispatcher
 
                 $response =  call_user_func_array([$controller, $action], $matches);
                 if($response instanceof Response){
-                    return $response->send();
+                    return $response;
                 }
-                return $response;
+                return Response::json($response ?? []) ;
             }
         }
-        return Response::json(['error' => '404 - Page not found !'], 404)->send();
+        return Response::json(['error' => '404 - Page not found !'], 404);
     }
 }
