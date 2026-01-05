@@ -9,9 +9,11 @@ use App\Repositories\TransfertRepository;
 class TransfertController {
     public function __construct(private TransfertRepository $transfertRepo) {}
 
+    #[Route('/transferts', 'GET')]
     public function index() {
     }
 
+    #[Route('/transfert', 'POST')]
     public function store() {
         
     }

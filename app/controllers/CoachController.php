@@ -7,12 +7,15 @@ use App\Repositories\CoachRepository;
 class CoachController {
     public function __construct(private CoachRepository $coachRepo) {}
 
+    #[Route('/coaches', 'GET')]
     public function index() {
     }
 
+    #[Route('/coach/{id}', 'GET')]
     public function show(int $id) {
     }
 
+    #[Route('/coach', 'POST')]
     public function store() {
         
     }
