@@ -10,7 +10,7 @@ class AuthMiddleware implements MiddlewareInterface {
             session_start();
         }
         if (!isset($_SESSION['user_id'])) {
-            Response::json(['error' => '401 Unauthorized Fin awa ghadi'], 401)->send();
+            Response::json(['error' => '401 Unauthorized'], 401)->send();
             exit; 
         }
     }
