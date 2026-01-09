@@ -12,11 +12,14 @@ class Response
 
     public function send(): void
     {
-        http_response_code($this->statusCode);
-        foreach ($this->headers as $name => $value) {
-            header("$name:$value");
+        if(!headers_sent()){
+
+            http_response_code($this->statusCode);
+            foreach ($this->headers as $name => $value) {
+                header("$name:$value");
+            }
+            echo $this->content;
         }
-        echo $this->content;
     }
     public static function json(array $data, int $status = 200): self
     {

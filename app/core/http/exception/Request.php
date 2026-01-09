@@ -18,5 +18,10 @@ class Request{
     public function input(string $key,$default =null){
         return $this->post[$key] ?? $this->get[$key] ?? $default;
     }
+    public function all(): array
+{
+    return array_merge($this->get, $this->post);
+}
+
 
 }
