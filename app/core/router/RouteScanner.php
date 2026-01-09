@@ -19,7 +19,7 @@ class RouteScanner
                     $attributes = $method->getAttributes(Route::class);
                     foreach($attributes as $attribute){
                         $route = $attribute->newInstance();
-                        $this->router->add($route->method,$route->path,$className,$method->getName());
+                        $this->router->add($route->method,$route->path,$className,$method->getName(),$route->middlewares);
                     }
                 }
             }
