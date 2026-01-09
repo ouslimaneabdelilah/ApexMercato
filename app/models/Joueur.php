@@ -2,26 +2,39 @@
 
 namespace App\Models;
 
-use App\Models\Personne;
 use App\Core\Database\Attributes\Column;
 use App\Core\Database\Attributes\ManyToOne;
+use App\Core\Database\Attributes\OneToMany;
 
 class Joueur extends Personne
 {
-    #[Column(name: 'role', length: 100)]
-    private string $role;
+    #[Column(name: 'role', length: 50)]
+    private string $role = '';
+
+    #[Column(name: 'pseudo', length: 50)]
+    private string $pseudo = '';
+
+    #[Column(name: 'valeur_marchande', type: 'FLOAT')]
+    private float $valeurMarchande = 0;
 
     #[ManyToOne(targetEntity: Equipe::class, joinColumn: 'equipe_id')]
-    #[Column(name: 'equipe_id', type: 'INT', nullable: true)]
-    private ?int $equipeId;
+    private ?Equipe $equipe = null;
 
-    private Contrat $contrat;
+    #[OneToMany(targetEntity: Contrat::class, mappedBy: 'joueur_id')]
+    private array $contracts = [];
 
-    public function __construct(string $name, string $email, string $nationalite, string $role, Contrat $contrat)
-    {
+    public function __construct(
+        string $name = '',
+        string $email = '',
+        string $nationalite = '',
+        string $role = '',
+        string $pseudo = '',
+        float $valeurMarchande = 0
+    ) {
         parent::__construct($name, $email, $nationalite);
         $this->role = $role;
-        $this->contrat = $contrat;
+        $this->pseudo = $pseudo;
+        $this->valeurMarchande = $valeurMarchande;
     }
 
     public function getRole(): string
@@ -32,25 +45,45 @@ class Joueur extends Personne
     {
         $this->role = $role;
     }
-    public function getContrat(): Contrat
+
+    public function getPseudo(): string
     {
-        return $this->contrat;
+        return $this->pseudo;
     }
-    public function setContrat(Contrat $contrat): void
+    public function setPseudo(string $pseudo): void
     {
-        $this->contrat = $contrat;
+        $this->pseudo = $pseudo;
     }
-    public function getEquipeId(): ?int
+
+    public function getValeurMarchande(): float
     {
-        return $this->equipeId;
+        return $this->valeurMarchande;
     }
-    public function setEquipeId(?int $id): void
+    public function setValeurMarchande(float $val): void
     {
-        $this->equipeId = $id;
+        $this->valeurMarchande = $val;
+    }
+
+    public function getEquipe(): ?Equipe
+    {
+        return $this->equipe;
+    }
+    public function setEquipe(?Equipe $equipe): void
+    {
+        $this->equipe = $equipe;
+    }
+
+    public function addContrat(Contrat $contrat): void
+    {
+        $this->contracts[] = $contrat;
     }
 
     public function getAnnualCost(): float
     {
-        return $this->contrat->getSalaire() * 12;
+        $total = 0;
+        foreach ($this->contracts as $contrat) {
+            $total += $contrat->getMontant();
+        }
+        return $total;
     }
 }

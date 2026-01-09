@@ -3,42 +3,95 @@
 namespace App\Models;
 
 use App\Core\Database\Attributes\Column;
+use App\Core\Database\Attributes\ManyToOne;
 
 class Contrat
 {
     #[Column(name: 'id', type: 'INT')]
-    private int $id;
+    public ?int $id = null;
+    #[Column(name: 'date_debut', type: 'DATETIME')]
+    public ?string $dateDebut = null;
 
-    #[Column(name: 'salaire', type: 'FLOAT')]
-    private float $salaire;
+    #[Column(name: 'date_end', type: 'DATETIME')]
+    private ?string $dateEnd = null;
 
-    #[Column(name: 'date_debut', type: 'DATE')]
-    private string $dateDebut;
+    #[Column(name: 'montant', type: 'FLOAT')]
+    private ?float $montant = 0;
 
-    #[Column(name: 'p_id', type: 'INT')]
-    private int $personneId;
+    #[Column(name: 'joueur_id', type: 'INT', nullable: true)]
+    private ?int $joueurId = null;
 
-    public function __construct(float $salaire, string $dateDebut, int $personneId)
+    #[Column(name: 'coach_id', type: 'INT', nullable: true)]
+    private ?int $coachId = null;
+
+    #[ManyToOne(targetEntity: Joueur::class, joinColumn: 'joueur_id')]
+    private ?Joueur $joueur = null;
+
+    #[ManyToOne(targetEntity: Coach::class, joinColumn: 'coach_id')]
+    private ?Coach $coach = null;
+
+    public function __construct(?float $montant = 0, ?string $dateDebut = null, ?string $dateEnd = null)
     {
-        $this->salaire = $salaire;
+        $this->montant = $montant;
         $this->dateDebut = $dateDebut;
-        $this->personneId = $personneId;
+        $this->dateEnd = $dateEnd;
+    }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+    public function setId(int $id): void
+    {
+        $this->id = $id;
     }
 
-    public function getSalaire(): float
+    public function getMontant(): float
     {
-        return $this->salaire;
+        return $this->montant;
     }
-    public function setSalaire(float $s): void
+    public function setMontant(float $montant): void
     {
-        $this->salaire = $s;
+        $this->montant = $montant;
     }
-    public function getDateDebut(): string
+
+    public function getDateDebut(): ?string
     {
         return $this->dateDebut;
     }
-    public function setPersonneId(int $id): void
+
+    public function setDateDebut(?string $dateDebut): void
     {
-        $this->personneId = $id;
+        $this->dateDebut = $dateDebut;
+    }
+
+    public function getDateEnd(): ?string
+    {
+        return $this->dateEnd;
+    }
+
+    public function setDateEnd(?string $dateEnd): void
+    {
+        $this->dateEnd = $dateEnd;
+    }
+
+
+    public function getJoueur(): ?Joueur
+    {
+        return $this->joueur;
+    }
+    public function setJoueur(?Joueur $joueur): void
+    {
+        $this->joueur = $joueur;
+        $this->joueurId = $joueur?->getId();
+    }
+
+    public function getCoach(): ?Coach
+    {
+        return $this->coach;
+    }
+    public function setCoach(?Coach $coach): void
+    {
+        $this->coach = $coach;
+        $this->coachId = $coach?->getId();
     }
 }

@@ -2,27 +2,59 @@
 
 namespace App\Models;
 
-use App\Models\Personne;
+use App\Core\Database\Attributes\Column;
+use App\Core\Database\Attributes\OneToMany;
 
 class Coach extends Personne
 {
-    private Contrat $contrat;
+    #[Column(name: 'styleCoach', length: 50)]
+    private ?string $styleCoach = "";
+    #[Column(name: 'anneeExperience', type: 'DATETIME')]
+    private ?int $anneeExperience =null;
+    #[OneToMany(targetEntity: Contrat::class, mappedBy: 'coach_id')]
+    private array $contracts = [];
 
-    public function __construct(string $name, string $email, string $nationalite, Contrat $contrat)
+    public function __construct(?string $name="", ?string $email="", ?string $nationalite="", ?string $styleCoach=null, int $anneeExperience = 0)
     {
         parent::__construct($name, $email, $nationalite);
-        $this->contrat = $contrat;
+        $this->styleCoach = $styleCoach;
+        $this->anneeExperience = $anneeExperience;
     }
-      public function getContrat(): Contrat
+
+    public function getStyleCoach(): string
     {
-        return $this->contrat;
+        return $this->styleCoach;
     }
-    public function setContrat(Contrat $contrat): void
+    public function setStyleCoach(string $style): void
     {
-        $this->contrat = $contrat;
+        $this->styleCoach = $style;
     }
+
+    public function getAnneeExperience(): int
+    {
+        return $this->anneeExperience;
+    }
+    public function setAnneeExperience(int $exp): void
+    {
+        $this->anneeExperience = $exp;
+    }
+
+    public function addContrat(Contrat $contrat): void
+    {
+        $this->contracts[] = $contrat;
+    }
+
+    public function getContrats(): array
+    {
+        return $this->contracts;
+    }
+
     public function getAnnualCost(): float
     {
-        return $this->contrat->getSalaire() * 12;
+        $total = 0;
+        foreach ($this->contracts as $contrat) {
+            $total += $contrat->getMontant();
+        }
+        return $total;
     }
 }
