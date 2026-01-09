@@ -5,11 +5,11 @@ namespace App\Core\Router;
 use App\Core\Container\Resolver;
 use App\Core\Http\Exception\Request;
 use App\Core\Http\Exception\Response;
+use ReflectionMethod;
 
 class Dispatcher
 {
-    public function __construct(private Router $router,private Resolver $resolver)
-    {    }
+    public function __construct(private Router $router, private Resolver $resolver) {}
     public function run(Request $request)
     {
         $method = $request->getMethod();
@@ -22,14 +22,34 @@ class Dispatcher
 
             if ($route->method === $method && preg_match($pattern, $path, $matches)) {
                 array_shift($matches);
+                if (!empty($route->middlewares)) {
+                foreach ($route->middlewares as $middlewareClass) {
+                    $middleware = $this->resolver->autocreation($middlewareClass);
+                    $middleware->handle($request);
+                }
+            }
                 $controller = $this->resolver->autocreation($route->controller);
                 $action = $route->action;
-
-                $response =  call_user_func_array([$controller, $action], $matches);
-                if($response instanceof Response){
+                $reflectionMethod = new ReflectionMethod($controller, $action);
+                $params = $reflectionMethod->getParameters();
+                $depandencies = [];
+                foreach ($params as $param) {
+                    $type = $param->getType();
+                    if ($type && $type->getName() === Request::class) {
+                        $depandencies[] = $request;
+                    } else {
+                        $value = array_shift($matches);
+                        if ($type && $type->getName() === 'int' && is_numeric($value)) {
+                            $value = (int) $value;
+                        }
+                        $depandencies[] = $value;
+                    }
+                }
+                $response =  call_user_func_array([$controller, $action], $depandencies);
+                if ($response instanceof Response) {
                     return $response;
                 }
-                return Response::json($response ?? []) ;
+                return Response::json($response ?? []);
             }
         }
         return Response::json(['error' => '404 - Page not found !'], 404);

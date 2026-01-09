@@ -2,12 +2,14 @@
 
 namespace App\Core\Container;
 
+use App\Core\Http\Exception\Request;
 use ReflectionClass;
 
 class Resolver
 {
     public function autocreation($className)
     {
+
         $reflector = new ReflectionClass($className);
         $constructor = $reflector->getConstructor();
 
@@ -20,9 +22,16 @@ class Resolver
         foreach ($parameters as $parameter) {
             $dependencyType = $parameter->getType();
             if ($dependencyType && !$dependencyType->isBuiltin()) {
-                $dependencies[] = $this->resolveClass($dependencyType->getName());
+                $name = $dependencyType->getName();
+                if ($name === Request::class) {
+                    $dependencies[] = ServiceContainer::getInstance()->get(Request::class);
+                } else {
+
+                    $dependencies[] = $this->resolveClass($dependencyType->getName());
+                }
             }
         }
+
         return $reflector->newInstanceArgs($dependencies);
     }
 

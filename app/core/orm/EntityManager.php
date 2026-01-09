@@ -13,16 +13,30 @@ use App\Core\Orm\Services\MetadataService;
 use App\Engine\Table;
 use ReflectionClass;
 use PDO;
-class EntityManager
+
+class EntityManager implements EntityInterface
 {
     public function __construct(
-        private MySQLDatabase $db,
+        public MySQLDatabase $db,
         private MetadataService $metadata,
         private QueryBuilder $queryBuilder,
         private HydratorService $hydrator,
         private EagerLoad $eg
     ) {}
+    public function getConnection(): MySQLDatabase
+    {
+        return $this->db;
+    }
 
+    public function getMetadata(): MetadataService
+    {
+        return $this->metadata;
+    }
+
+    public function getHydrator(): HydratorService
+    {
+        return $this->hydrator;
+    }
     public function save(object $obj)
     {
         $table = $this->metadata->getTableName($obj);
@@ -71,5 +85,29 @@ class EntityManager
         }
 
         return $entity;
+    }
+    public function findAll(string $className, array $with = [])
+    {
+        $table = $this->metadata->getTableName($className);
+        $stmt = $this->db->connect()->query("SELECT * FROM {$table}");
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        $entities = [];
+        $ids = [];
+        $reflection = new \ReflectionClass($className);
+        foreach ($rows as $row) {
+            $entity = $reflection->newInstanceWithoutConstructor();;
+            $this->hydrator->hydrate($entity, $row);
+            $entities[] = $entity;
+            $ids[] = $row['id'];
+        }
+
+        if (!empty($with) && !empty($entities)) {
+            foreach ($with as $relation) {
+                $this->eg->eagerLoad($entities, $ids, $relation, new ReflectionClass($className));
+            }
+        }
+
+        return $entities;
     }
 }
