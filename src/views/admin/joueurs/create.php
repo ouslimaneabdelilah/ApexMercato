@@ -18,7 +18,6 @@
 <!-- FORM -->
 <form action="/admin/joueur" method="POST" class="space-y-6" id="playerForm">
 
-    <!-- PLAYER INFO -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <div class="flex items-start space-x-3 mb-6">
                 <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
@@ -248,12 +247,10 @@
         const contractEndDate = document.getElementById('contract_end_date');
         const contractMontant = document.getElementById('contract_montant');
         
-        // Show contract section
         toggleContractBtn.addEventListener('click', function() {
             contractSection.style.display = 'block';
             this.closest('.bg-gradient-to-r').style.display = 'none';
             
-            // Make contract fields required
             contractStartDate.required = true;
             contractEndDate.required = true;
             contractMontant.required = true;
@@ -261,17 +258,14 @@
             lucide.createIcons();
         });
         
-        // Hide contract section
         removeContractBtn.addEventListener('click', function() {
             contractSection.style.display = 'none';
             toggleContractBtn.closest('.bg-gradient-to-r').style.display = 'block';
             
-            // Make contract fields optional
             contractStartDate.required = false;
             contractEndDate.required = false;
             contractMontant.required = false;
             
-            // Clear contract values
             contractStartDate.value = '';
             contractEndDate.value = '';
             contractMontant.value = '';
@@ -279,7 +273,6 @@
             lucide.createIcons();
         });
         
-        // Show contract section if there are old values (form resubmission with errors)
         <?php if (!empty($old['contrat']['start_date']) || !empty($old['contrat']['end_date']) || !empty($old['contrat']['montant'])): ?>
         contractSection.style.display = 'block';
         toggleContractBtn.closest('.bg-gradient-to-r').style.display = 'none';

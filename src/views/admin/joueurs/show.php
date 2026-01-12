@@ -91,8 +91,8 @@
                 <div class="space-y-3">
                     <div>
                         <span class="block text-xs text-slate-400 font-bold">Email</span>
-                        <a href="mailto:<?= htmlspecialchars($joueur->getEmail()) ?>" 
-                           class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
+                        <a href="mailto:<?= htmlspecialchars($joueur->getEmail()) ?>"
+                            class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
                             <?= htmlspecialchars($joueur->getEmail()) ?>
                         </a>
                     </div>
@@ -113,10 +113,10 @@
 
                     <div class="text-center py-4">
                         <div class="text-2xl font-black text-purple-900 italic">
-                            <?= htmlspecialchars($joueur->getEquipe()->getNom()) ?>
+                            <?= htmlspecialchars($joueur->getEquipe()->getName()) ?>
                         </div>
-                        <a href="/admin/equipe/<?= $joueur->getEquipe()->getId() ?>" 
-                           class="inline-block mt-3 text-xs text-purple-600 hover:text-purple-700 font-semibold">
+                        <a href="/admin/equipe/<?= $joueur->getEquipe()->getId() ?>"
+                            class="inline-block mt-3 text-xs text-purple-600 hover:text-purple-700 font-semibold">
                             View Team Profile →
                         </a>
                     </div>
@@ -161,14 +161,12 @@
                         Contracts
                     </h3>
 
-                    <?php 
+                    <?php
                     $contractCount = count($joueur->getAnnualCost() > 0 ? [1] : []);
                     $totalContracts = 0;
-                    // Count contracts if they exist
                     try {
                         $reflection = new ReflectionClass($joueur);
                         $property = $reflection->getProperty('contracts');
-                        $property->setAccessible(true);
                         $contracts = $property->getValue($joueur);
                         $totalContracts = is_array($contracts) ? count($contracts) : 0;
                     } catch (Exception $e) {
@@ -183,14 +181,12 @@
 
                 <div class="p-8">
                     <?php
-                    // Get contracts using reflection since there's no public getter
                     $hasContracts = false;
                     $contractsList = [];
-                    
+
                     try {
                         $reflection = new ReflectionClass($joueur);
                         $property = $reflection->getProperty('contracts');
-                        $property->setAccessible(true);
                         $contractsList = $property->getValue($joueur);
                         $hasContracts = is_array($contractsList) && count($contractsList) > 0;
                     } catch (Exception $e) {
@@ -242,8 +238,8 @@
                                         <div class="mt-4 pt-4 border-t border-slate-200">
                                             <span class="text-xs text-slate-500">Time Remaining:</span>
                                             <span class="text-sm font-bold <?= $daysRemaining > 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
-                                                <?= $daysRemaining > 0 
-                                                    ? $daysRemaining . ' days' 
+                                                <?= $daysRemaining > 0
+                                                    ? $daysRemaining . ' days'
                                                     : 'Expired ' . abs($daysRemaining) . ' days ago' ?>
                                             </span>
                                         </div>

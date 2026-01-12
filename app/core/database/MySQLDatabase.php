@@ -13,18 +13,23 @@ class MySQLDatabase implements DatabaseInterface {
     private string $user  = "root";     
     private string $pass  = "";         
     private int $port     = 3306;       
+    private ?PDO $pdo = null;
 
     public function connect(): PDO
     {
+        if ($this->pdo) {
+            return $this->pdo;
+        }
+
         try {
             $dsn = "mysql:host={$this->host};port={$this->port};dbname={$this->dbname};charset=utf8mb4";
             
-            $pdo = new PDO($dsn, $this->user, $this->pass);
+            $this->pdo = new PDO($dsn, $this->user, $this->pass);
 
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
+            $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $this->pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
 
-            return $pdo;
+            return $this->pdo;
 
         } catch (PDOException $e) {
             throw new Exception("MySQL Connection Error: " . $e->getMessage());
