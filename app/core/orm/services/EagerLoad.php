@@ -11,11 +11,12 @@ use PDO;
 
 class EagerLoad
 {
-    public function __construct(private MySQLDatabase $db, private HydratorService $hydrator) {}
+    public function __construct(private DatabaseInterface $db, private HydratorService $hydrator) {}
 
     public function eagerLoad(array $entities, array $parentIds, string $relationName, ReflectionClass $reflection)
     {
         $prop = $reflection->getProperty($relationName);
+        $prop->setAccessible(true);
 
         if ($attr = $prop->getAttributes(OneToMany::class)[0] ?? null) {
             $this->handleOneToMany($entities, $parentIds, $prop, $attr->newInstance());
@@ -39,7 +40,8 @@ class EagerLoad
         $grouped = [];
         foreach ($childrenData as $row) {
             $childClass = $attr->targetEntity;
-            $childObj = new $childClass();
+            $childRef = new ReflectionClass($childClass);
+            $childObj = $childRef->newInstanceWithoutConstructor();
             $this->hydrator->hydrate($childObj, $row);
             $grouped[$row[$attr->mappedBy]][] = $childObj;
         }
@@ -47,6 +49,7 @@ class EagerLoad
         foreach ($entities as $parent) {
             $ref = new ReflectionClass($parent);
             $idProp = $ref->getProperty('id');
+            $idProp->setAccessible(true);
             $realId = $idProp->getValue($parent);
 
             $prop->setValue($parent, $grouped[$realId] ?? []);
@@ -58,6 +61,7 @@ class EagerLoad
         $foreignIds = array_filter(array_unique(array_map(function ($e) use ($attr) {
             $ref = new ReflectionClass($e);
             $p = $ref->getProperty($attr->joinColumn);
+            $p->setAccessible(true);
             return $p->getValue($e);
         }, $entities)));
 
@@ -73,7 +77,8 @@ class EagerLoad
         $relatedData = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $targetClass = $attr->targetEntity;
-            $obj = new $targetClass();
+            $targetObjRef = new ReflectionClass($targetClass);
+            $obj = $targetObjRef->newInstanceWithoutConstructor();
             $this->hydrator->hydrate($obj, $row);
             $relatedData[$row['id']] = $obj;
         }

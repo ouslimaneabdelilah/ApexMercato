@@ -17,13 +17,13 @@ use PDO;
 class EntityManager implements EntityInterface
 {
     public function __construct(
-        public MySQLDatabase $db,
+        public DatabaseInterface $db,
         private MetadataService $metadata,
         private QueryBuilder $queryBuilder,
         private HydratorService $hydrator,
         private EagerLoad $eg
     ) {}
-    public function getConnection(): MySQLDatabase
+    public function getConnection()
     {
         return $this->db;
     }
@@ -75,7 +75,8 @@ class EntityManager implements EntityInterface
 
         if (!$row) return null;
 
-        $entity = new $className();
+        $reflection = new \ReflectionClass($className);
+        $entity = $reflection->newInstanceWithoutConstructor();
         $this->hydrator->hydrate($entity, $row);
 
         if (!empty($with)) {

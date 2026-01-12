@@ -11,7 +11,7 @@ class CoachRepository extends BaseRepository
         return Coach::class;
     }
 
-    public function findAllCoaches(): array
+    public function findAll(): array
     {
         return $this->em->findAll($this->getEntityClass(), ['contracts']);
     }
@@ -21,17 +21,17 @@ class CoachRepository extends BaseRepository
         return $this->em->find($id, $this->getEntityClass(), ['contracts']);
     }
 
-    public function saveCoach(Coach $coach)
+    public function save(Coach $coach)
     {
         return $this->em->save($coach);
     }
 
-    public function updateCoach(Coach $coach)
+    public function update(Coach $coach)
     {
         return $this->em->update($coach);
     }
 
-    public function deleteCoach(int $id)
+    public function delete(int $id)
     {
         return $this->em->delete($id, $this->getEntityClass());
     }

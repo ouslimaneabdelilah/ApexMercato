@@ -17,6 +17,9 @@ class Joueur extends Personne
     #[Column(name: 'valeur_marchande', type: 'FLOAT')]
     private float $valeurMarchande = 0;
 
+    #[Column(name: 'equipe_id', type: 'INT')]
+    private ?int $equipe_id = null;
+
     #[ManyToOne(targetEntity: Equipe::class, joinColumn: 'equipe_id')]
     private ?Equipe $equipe = null;
 
@@ -62,6 +65,15 @@ class Joueur extends Personne
     public function setValeurMarchande(float $val): void
     {
         $this->valeurMarchande = $val;
+    }
+
+    public function getEquipeId(): ?int
+    {
+        return $this->equipe_id;
+    }
+    public function setEquipeId(?int $id): void
+    {
+        $this->equipe_id = $id;
     }
 
     public function getEquipe(): ?Equipe

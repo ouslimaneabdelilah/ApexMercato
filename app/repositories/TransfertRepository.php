@@ -14,7 +14,7 @@ class TransfertRepository extends BaseRepository
 
     public function findAll(): array
     {
-        return $this->em->findAll($this->getEntityClass());
+        return $this->em->findAll($this->getEntityClass(), ['joueur', 'coach', 'sourceTeam', 'destinationTeam']);
     }
 
     public function findById(int $id): ?Transfert

@@ -12,12 +12,12 @@ class JoueurRepository extends BaseRepository
         return Joueur::class;
     }
 
-    public function findAll(array $with = ['contracts']): array
+    public function findAll(array $with = ['contracts', 'equipe']): array
     {
         return $this->em->findAll($this->getEntityClass(), $with);
     }
 
-    public function findById(int $id, array $with = ['contracts']): ?Joueur
+    public function findById(int $id, array $with = ['contracts', 'equipe']): ?Joueur
     {
         return $this->em->find($id, $this->getEntityClass(), $with);
     }

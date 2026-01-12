@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Core\Database\Attributes\Column;
 use App\Core\Database\Attributes\OneToMany;
+use App\Core\Database\Attributes\ManyToOne;
 
 class Coach extends Personne
 {
@@ -11,6 +12,10 @@ class Coach extends Personne
     private ?string $styleCoach = "";
     #[Column(name: 'anneeExperience', type: 'DATETIME')]
     private ?int $anneeExperience =null;
+
+    #[ManyToOne(targetEntity: Equipe::class, joinColumn: 'equipe_id')]
+    private ?Equipe $equipe = null;
+
     #[OneToMany(targetEntity: Contrat::class, mappedBy: 'coach_id')]
     private array $contracts = [];
 
@@ -19,6 +24,16 @@ class Coach extends Personne
         parent::__construct($name, $email, $nationalite);
         $this->styleCoach = $styleCoach;
         $this->anneeExperience = $anneeExperience;
+    }
+
+    public function getEquipe(): ?Equipe
+    {
+        return $this->equipe;
+    }
+
+    public function setEquipe(?Equipe $equipe): void
+    {
+        $this->equipe = $equipe;
     }
 
     public function getStyleCoach(): string

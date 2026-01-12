@@ -13,7 +13,7 @@ class EquipeRepository extends BaseRepository
 
     public function findAll(): array
     {
-        return $this->em->findAll($this->getEntityClass());
+        return $this->em->findAll($this->getEntityClass(), ['joueurs', 'coachs']);
     }
 
     public function findById(int $id, bool $withPlayers = false): ?Equipe

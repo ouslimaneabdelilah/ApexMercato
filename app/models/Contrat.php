@@ -8,9 +8,10 @@ use App\Core\Database\Attributes\ManyToOne;
 class Contrat
 {
     #[Column(name: 'id', type: 'INT')]
-    public ?int $id = null;
+    private ?int $id = null;
+
     #[Column(name: 'date_debut', type: 'DATETIME')]
-    public ?string $dateDebut = null;
+    private ?string $dateDebut = null;
 
     #[Column(name: 'date_end', type: 'DATETIME')]
     private ?string $dateEnd = null;
@@ -24,10 +25,10 @@ class Contrat
     #[Column(name: 'coach_id', type: 'INT', nullable: true)]
     private ?int $coachId = null;
 
-    #[ManyToOne(targetEntity: Joueur::class, joinColumn: 'joueur_id')]
+    #[ManyToOne(targetEntity: Joueur::class, joinColumn: 'joueurId')]
     private ?Joueur $joueur = null;
 
-    #[ManyToOne(targetEntity: Coach::class, joinColumn: 'coach_id')]
+    #[ManyToOne(targetEntity: Coach::class, joinColumn: 'coachId')]
     private ?Coach $coach = null;
 
     public function __construct(?float $montant = 0, ?string $dateDebut = null, ?string $dateEnd = null)
@@ -74,6 +75,26 @@ class Contrat
         $this->dateEnd = $dateEnd;
     }
 
+
+    public function getJoueurId(): ?int
+    {
+        return $this->joueurId;
+    }
+
+    public function setJoueurId(?int $id): void
+    {
+        $this->joueurId = $id;
+    }
+
+    public function getCoachId(): ?int
+    {
+        return $this->coachId;
+    }
+
+    public function setCoachId(?int $id): void
+    {
+        $this->coachId = $id;
+    }
 
     public function getJoueur(): ?Joueur
     {
