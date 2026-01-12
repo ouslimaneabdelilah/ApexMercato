@@ -17,8 +17,6 @@ class StatisticsRepository {
         $stats['totalTeams'] = $db->query("SELECT COUNT(*) FROM equipes")->fetchColumn();
         $stats['totalCoaches'] = $db->query("SELECT COUNT(*) FROM coachs")->fetchColumn();
         $stats['totalSalaries'] = $db->query("SELECT SUM(montant) FROM contrats")->fetchColumn() ?? 0;
-        // $stats['totalTransferAmount'] = $db->query("SELECT SUM(montant) FROM transferts")->fetchColumn() ?? 0;
-
         return $stats;
     }
 
