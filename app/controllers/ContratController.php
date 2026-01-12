@@ -12,7 +12,7 @@ use App\Repositories\JoueurRepository;
 
 class ContratController
 {
-    public function __construct(private ContratRepository $contratRepo,private JoueurRepository $joueurRepo,private CoachRepository $CoachRepo) {}
+    public function __construct(private ContratRepository $contratRepo, private JoueurRepository $joueurRepo, private CoachRepository $CoachRepo) {}
 
     #[Route('/admin/contrats', 'GET')]
     public function index()
@@ -29,6 +29,7 @@ class ContratController
     {
         $contrat = $this->contratRepo->findById($id);
         if (!$contrat) {
+            $_SESSION['error'] = "Contrat introuvable.";
             header("Location: /admin/contrats");
             exit;
         }
@@ -41,8 +42,12 @@ class ContratController
     #[Route('/admin/contrat/create', 'GET')]
     public function create()
     {
+        $joueurs = $this->joueurRepo->findAll();
+        $coaches = $this->CoachRepo->findAll();
         View::render('admin/contrats/create', [
-            'pageTitle' => 'Add New Contrat'
+            'pageTitle' => 'Add New Contrat',
+            'joueurs'   => $joueurs,
+            'coaches'   => $coaches
         ]);
     }
 
@@ -51,7 +56,7 @@ class ContratController
     {
         $montant = (float)$request->input('montant');
         $dateDebut = $request->input('date_debut');
-        $dateEnd = $request->input('date_end') ?? null;
+        $dateEnd = $request->input('date_end') ?: null;
 
         $contrat = new Contrat($montant, $dateDebut, $dateEnd);
 
@@ -60,13 +65,12 @@ class ContratController
 
         if ($joueurId) {
             $contrat->setJoueur($this->joueurRepo->findById($joueurId));
-        }
-
-        if ($coachId) {
+        } elseif ($coachId) {
             $contrat->setCoach($this->CoachRepo->findById($coachId));
         }
 
         if ($this->contratRepo->save($contrat)) {
+            $_SESSION['success'] = "Contrat créé avec succès.";
             header("Location: /admin/contrats");
             exit;
         }
@@ -77,12 +81,17 @@ class ContratController
     {
         $contrat = $this->contratRepo->findById($id);
         if (!$contrat) {
+            $_SESSION['error'] = "Contrat introuvable.";
             header("Location: /admin/contrats");
             exit;
         }
+        $joueurs = $this->joueurRepo->findAll();
+        $coaches = $this->CoachRepo->findAll();
         View::render('admin/contrats/edit', [
             'pageTitle' => 'Edit Contrat',
-            'contrat' => $contrat
+            'contrat' => $contrat,
+            'joueurs' => $joueurs,
+            'coaches' => $coaches
         ]);
     }
 
@@ -91,6 +100,7 @@ class ContratController
     {
         $contrat = $this->contratRepo->findById($id);
         if (!$contrat) {
+            $_SESSION['error'] = "Contrat introuvable.";
             header("Location: /admin/contrats");
             exit;
         }
@@ -111,6 +121,7 @@ class ContratController
         }
 
         if ($this->contratRepo->update($contrat)) {
+            $_SESSION['success'] = "Contrat mis à jour avec succès.";
             header("Location: /admin/contrat/" . $id);
             exit;
         }
@@ -120,8 +131,12 @@ class ContratController
     public function delete(int $id)
     {
         if ($this->contratRepo->delete($id)) {
+            $_SESSION['success'] = "Contrat supprimé avec succès.";
             header("Location: /admin/contrats");
             exit;
         }
+        $_SESSION['error'] = "Erreur lors de la suppression du contrat.";
+        header("Location: /admin/contrats");
+        exit;
     }
 }

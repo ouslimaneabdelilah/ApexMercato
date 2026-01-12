@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Core\Router\Attributes\Route;
@@ -34,7 +35,7 @@ class JoueurController
     public function create()
     {
         $equipes = $this->equipeRepo->findAll();
-      
+
         View::render('admin/joueurs/create', [
             'pageTitle' => 'Ajouter un Joueur',
             'equipes' => $equipes,
@@ -56,7 +57,7 @@ class JoueurController
         $hasContract = !empty($contractData['start_date']) || !empty($contractData['end_date']) || !empty($contractData['montant']);
 
         $errors = [];
-        
+
         if (!$name) $errors[] = "Le nom est requis";
         if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = "Email invalide";
         if (!$role) $errors[] = "Le rôle est requis";
@@ -71,11 +72,11 @@ class JoueurController
             if (empty($contractData['montant']) || floatval($contractData['montant']) <= 0) {
                 $errors[] = "Le montant du contrat doit être supérieur à 0";
             }
-            
+
             if (!empty($contractData['start_date']) && !empty($contractData['end_date'])) {
                 $startDate = strtotime($contractData['start_date']);
                 $endDate = strtotime($contractData['end_date']);
-                
+
                 if ($endDate <= $startDate) {
                     $errors[] = "La date de fin doit être après la date de début";
                 }
@@ -110,6 +111,7 @@ class JoueurController
                 $this->contratRepo->save($contrat);
             }
 
+            $_SESSION['success'] = "Joueur ajouté avec succès !";
             header("Location: /admin/joueurs");
             exit;
         }
@@ -120,6 +122,7 @@ class JoueurController
     {
         $joueur = $this->joueurRepo->findById($id);
         if (!$joueur) {
+            $_SESSION['error'] = "Joueur introuvable.";
             header("Location: /admin/joueurs");
             exit;
         }
@@ -137,6 +140,7 @@ class JoueurController
     {
         $joueur = $this->joueurRepo->findById($id);
         if (!$joueur) {
+            $_SESSION['error'] = "Joueur introuvable.";
             header("Location: /admin/joueurs");
             exit;
         }
@@ -181,6 +185,7 @@ class JoueurController
         }
 
         if ($this->joueurRepo->update($joueur)) {
+            $_SESSION['success'] = "Profil du joueur mis à jour avec succès.";
             header("Location: /admin/joueur/" . $id);
             exit;
         }
@@ -190,9 +195,14 @@ class JoueurController
     public function destroy(int $id)
     {
         if ($this->joueurRepo->delete($id)) {
+            $_SESSION['success'] = "Joueur supprimé avec succès.";
             header("Location: /admin/joueurs");
             exit;
         }
+
+        $_SESSION['error'] = "Erreur lors de la suppression du joueur.";
+        header("Location: /admin/joueurs");
+        exit;
     }
 
     #[Route('/admin/joueur/{id}', 'GET', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
@@ -200,6 +210,7 @@ class JoueurController
     {
         $joueur = $this->joueurRepo->findById($id);
         if (!$joueur) {
+            $_SESSION['error'] = "Joueur introuvable.";
             header("Location: /admin/joueurs");
             exit;
         }

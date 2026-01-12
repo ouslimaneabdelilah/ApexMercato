@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Core\Router\Attributes\Route;
@@ -11,7 +12,8 @@ use App\Models\Contrat;
 use App\Core\Http\Middleware\AuthMiddleware;
 use App\Core\Http\Middleware\AdminMiddleware;
 
-class CoachController {
+class CoachController
+{
 
     public function __construct(
         private CoachRepository $coachRepo,
@@ -19,8 +21,9 @@ class CoachController {
     ) {}
 
     #[Route('/admin/coaches', 'GET', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
-    public function index() {
-        $coaches = $this->coachRepo->findAllCoaches();
+    public function index()
+    {
+        $coaches = $this->coachRepo->findAll();
 
 
         View::render("admin/coaches/index", [
@@ -31,9 +34,11 @@ class CoachController {
     }
 
     #[Route('/admin/coach/{id}', 'GET', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
-    public function show(int $id) {
+    public function show(int $id)
+    {
         $coach = $this->coachRepo->findById($id);
         if (!$coach) {
+            $_SESSION['error'] = "Coach introuvable.";
             header("Location: /admin/coaches");
             exit;
         }
@@ -45,14 +50,16 @@ class CoachController {
     }
 
     #[Route('/admin/coaches/create', 'GET', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
-    public function create() {
+    public function create()
+    {
         View::render("admin/coaches/create", [
             'pageTitle' => 'Ajouter un Coach'
         ]);
     }
 
     #[Route('/admin/coaches/store', 'POST', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         $name = trim($request->input('firstName') . ' ' . $request->input('lastName'));
         $email = trim($request->input('email'));
         $nationalite = trim($request->input('nationality'));
@@ -90,10 +97,12 @@ class CoachController {
             $coach->addContrat($contrat);
         }
 
-        if ($this->coachRepo->saveCoach($coach)) {
+        if ($this->coachRepo->save($coach)) {
+            $_SESSION['success'] = "Coach ajouté avec succès.";
             header("Location: /admin/coaches");
             exit;
         } else {
+            $_SESSION['error'] = "Impossible d'enregistrer le coach.";
             View::render("admin/coaches/create", [
                 'pageTitle' => 'Ajouter un Coach',
                 'error' => "Impossible d'enregistrer le coach."
@@ -102,7 +111,8 @@ class CoachController {
     }
 
     #[Route('/admin/coaches/edit/{id}', 'GET', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
-    public function edit(int $id) {
+    public function edit(int $id)
+    {
         $coach = $this->coachRepo->findById($id);
 
         if (!$coach) {
@@ -117,9 +127,11 @@ class CoachController {
     }
 
     #[Route('/admin/coaches/update/{id}', 'POST', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
-    public function update(int $id, Request $request) {
+    public function update(int $id, Request $request)
+    {
         $coach = $this->coachRepo->findById($id);
         if (!$coach) {
+            $_SESSION['error'] = "Coach introuvable.";
             header("Location: /admin/coaches");
             exit;
         }
@@ -145,7 +157,8 @@ class CoachController {
             $coach->addContrat($contrat);
         }
 
-        if ($this->coachRepo->updateCoach($coach)) {
+        if ($this->coachRepo->update($coach)) {
+            $_SESSION['success'] = "Profil du coach mis à jour avec succès.";
             header("Location: /admin/coach/" . $id);
             exit;
         } else {
@@ -158,12 +171,15 @@ class CoachController {
     }
 
     #[Route('/admin/coach/delete/{id}', 'POST', middlewares: [AuthMiddleware::class, AdminMiddleware::class])]
-    public function delete(int $id) {
-        if ($this->coachRepo->deleteCoach($id)) {
+    public function delete(int $id)
+    {
+        if ($this->coachRepo->delete($id)) {
+            $_SESSION['success'] = "Coach supprimé avec succès.";
             header("Location: /admin/coaches");
             exit;
         } else {
-            header("Location: /admin/coaches?error=delete");
+            $_SESSION['error'] = "Erreur lors de la suppression du coach.";
+            header("Location: /admin/coaches");
             exit;
         }
     }

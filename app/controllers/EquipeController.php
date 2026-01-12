@@ -30,6 +30,7 @@ class EquipeController
     {
         $equipe = $this->equipeRepo->findById($id, true);
         if (!$equipe) {
+            $_SESSION['error'] = "Équipe introuvable.";
             header("Location: /admin/equipes");
             exit;
         }
@@ -44,7 +45,11 @@ class EquipeController
             (float)$request->input('budget'),
             $request->input('manager') ?? ''
         );
-        if ($this->equipeRepo->save($equipe)) header("Location: /admin/equipes");
+        if ($this->equipeRepo->save($equipe)) {
+            $_SESSION['success'] = "Équipe créée avec succès.";
+            header("Location: /admin/equipes");
+            exit;
+        }
     }
 
     #[Route('/admin/equipe/edit/{id}', 'GET')]
@@ -52,6 +57,7 @@ class EquipeController
     {
         $equipe = $this->equipeRepo->findById($id);
         if (!$equipe) {
+            $_SESSION['error'] = "Équipe introuvable.";
             header("Location: /admin/equipes");
             exit;
         }
@@ -66,8 +72,16 @@ class EquipeController
             $equipe->setName($request->input('name'));
             $equipe->setBudget((float)$request->input('budget'));
             $equipe->setManager($request->input('manager') ?? $equipe->getManager());
-            $this->equipeRepo->update($equipe);
+
+            if ($this->equipeRepo->update($equipe)) {
+                $_SESSION['success'] = "Équipe mise à jour avec succès.";
+            } else {
+                $_SESSION['error'] = "Erreur lors de la mise à jour.";
+            }
+        } else {
+            $_SESSION['error'] = "Équipe introuvable.";
         }
+
         header("Location: /admin/equipes");
         exit;
     }
@@ -75,7 +89,11 @@ class EquipeController
     #[Route('/admin/equipe/delete/{id}', 'POST')]
     public function destroy(int $id)
     {
-        $this->equipeRepo->delete($id);
+        if ($this->equipeRepo->delete($id)) {
+            $_SESSION['success'] = "Équipe supprimée avec succès.";
+        } else {
+            $_SESSION['error'] = "Erreur lors de la suppression.";
+        }
         header("Location: /admin/equipes");
         exit;
     }

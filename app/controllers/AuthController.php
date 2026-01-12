@@ -15,6 +15,21 @@ class AuthController {
 
     #[Route('/login', 'GET')]
     public function showLogin() {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (isset($_SESSION['role'])) {
+            if ($_SESSION['role'] === 'Admin') {
+                header("Location: /admin/dashboard");
+                exit;
+            }
+            if ($_SESSION['role'] === 'Journalist') {
+                header("Location: /journalist/dashboard");
+                exit;
+            }
+        }
+        
         View::render("auth/login");
     }
 
